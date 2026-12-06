@@ -584,10 +584,12 @@
                     
                     const commRate = item.commRate !== undefined ? Number(item.commRate) : 2.73;
                     const comm = actualRowRev * (commRate / 100);
-                    const margin = actualRowRev > 0 ? (actualRowRev - (buy * salesQty) - ship - comm) : 0;
-
-                    if (actualRowRev > 0 && !item.name.includes('새 상품')) {
-                        if (matchYear && matchMonth) { 
+                    // 매출이 0이어도 마진(적자)이 계산되도록 변경
+                    const margin = actualRowRev - (buy * salesQty) - ship - comm;
+                    
+                    // 매출이 있거나(>0), 매입단가가 입력된 경우(>0) 이름 상관없이 무조건 차트에 반영
+                    if (actualRowRev > 0 || buy > 0) {
+                        if (matchYear && matchMonth) {
                             if(isStore) { storeExpRev += expectedRowRev; storeActRev += actualRowRev; storeMarg += margin; } 
                             else { otherExpRev += expectedRowRev; otherActRev += actualRowRev; otherMarg += margin; }
                         }
