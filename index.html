@@ -43,7 +43,7 @@
         
         .summary-section { margin-bottom: 20px; }
         .summary-section h3 { margin: 0 0 10px 0; font-size: 15px; color: #444; border-bottom: 2px solid #eee; padding-bottom: 8px; }
-        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 15px; }
+        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 15px; }
         .card { background: #fff; padding: 15px; border-radius: 8px; text-align: center; border-top: 4px solid var(--primary-color); border: 1px solid #eee; }
         .card h4 { margin: 0 0 8px 0; color: #666; font-size: 12px; font-weight: normal; word-break: keep-all; }
         .card p { margin: 0; font-size: 18px; font-weight: bold; color: #2c3e50; word-break: break-all; }
@@ -63,12 +63,12 @@
         @media (min-width: 768px) { .chart-container { height: 350px; } }
         
         .table-wrapper { width: 100%; overflow-x: auto; margin-top: 10px; -webkit-overflow-scrolling: touch; border: 1px solid #eee; border-radius: 4px; }
-        table { width: 100%; min-width: 1000px; border-collapse: collapse; white-space: nowrap; font-size: 12px; }
+        table { width: 100%; min-width: 1200px; border-collapse: collapse; white-space: nowrap; font-size: 12px; }
         th, td { border: 1px solid var(--border-color); padding: 8px 6px; text-align: center; }
         th { background-color: #f8f9fa; font-weight: bold; position: sticky; top: 0; z-index: 10; }
         
         input[type="text"], input[type="number"], input[type="date"], select { 
-            padding: 8px 4px; border: 1px solid #ccc; border-radius: 4px; width: 100%; min-width: 60px; font-size: 13px;
+            padding: 8px 4px; border: 1px solid #ccc; border-radius: 4px; width: 100%; min-width: 50px; font-size: 13px;
             -webkit-appearance: none; -moz-appearance: none; appearance: none;
         }
         
@@ -97,7 +97,7 @@
         <h2>🔒 관리자 로그인</h2>
         <p style="font-size: 12px; color: #aaa;">비밀번호를 입력하세요. (초기: 0129)</p>
         <input type="password" id="pwd-input" placeholder="비밀번호" onkeypress="if(event.keyCode==13) checkPassword()">
-        <button onclick="checkPassword()">접속하기</button>
+        <button id="login-btn" onclick="checkPassword()">접속하기</button>
     </div>
 
     <div id="app-container">
@@ -136,8 +136,9 @@
             <div class="summary-section">
                 <h3 id="main-summary-title">통합 요약</h3>
                 <div class="summary-cards">
-                    <div class="card"><h4>총 예상 매출</h4><p id="total-revenue">₩0</p></div>
-                    <div class="card"><h4>총 예상 마진</h4><p id="total-margin">₩0</p></div>
+                    <div class="card"><h4>총 예상 매출</h4><p id="total-expected-rev">₩0</p></div>
+                    <div class="card"><h4 style="color:#e91e63; font-weight:bold;">총 실제 매출</h4><p id="total-actual-rev">₩0</p></div>
+                    <div class="card"><h4>총 실제 마진</h4><p id="total-margin">₩0</p></div>
                     <div class="card"><h4>평균 마진율</h4><p id="total-avg-margin-rate">0%</p></div>
                 </div>
             </div>
@@ -146,16 +147,18 @@
                 <div class="platform-column" style="border-top: 4px solid #4CAF50;">
                     <h4 style="color:#4CAF50; border-bottom: 2px solid #e8f5e9;">🟢 스토어 요약</h4>
                     <div class="platform-stats">
-                        <div><span>예상 매출</span> <strong id="store-summary-rev">₩0</strong></div>
-                        <div><span>예상 마진</span> <strong id="store-summary-marg">₩0</strong></div>
+                        <div><span>예상 매출</span> <strong id="store-summary-exp-rev">₩0</strong></div>
+                        <div><span style="color:#e91e63; font-weight:bold;">실제 매출</span> <strong id="store-summary-act-rev" style="color:#e91e63;">₩0</strong></div>
+                        <div><span>실제 마진</span> <strong id="store-summary-marg">₩0</strong></div>
                         <div><span>마진율</span> <strong id="store-summary-rate" style="color: #4CAF50;">0%</strong></div>
                     </div>
                 </div>
                 <div class="platform-column" style="border-top: 4px solid #2196F3;">
                     <h4 style="color:#2196F3; border-bottom: 2px solid #e3f2fd;">🔵 타사이트 요약</h4>
                     <div class="platform-stats">
-                        <div><span>예상 매출</span> <strong id="other-summary-rev">₩0</strong></div>
-                        <div><span>예상 마진</span> <strong id="other-summary-marg">₩0</strong></div>
+                        <div><span>예상 매출</span> <strong id="other-summary-exp-rev">₩0</strong></div>
+                        <div><span style="color:#e91e63; font-weight:bold;">실제 매출</span> <strong id="other-summary-act-rev" style="color:#e91e63;">₩0</strong></div>
+                        <div><span>실제 마진</span> <strong id="other-summary-marg">₩0</strong></div>
                         <div><span>마진율</span> <strong id="other-summary-rate" style="color: #2196F3;">0%</strong></div>
                     </div>
                 </div>
@@ -172,14 +175,16 @@
 
         <div id="products" class="tab-content">
             <button class="btn-add" onclick="addProduct()">+ 스토어 제품 추가</button>
-            <span class="notice-text">* 추가 시 위 필터의 년/월이 기본 입력됩니다. 스토어 수수료율 수정 가능.</span>
+            <span class="notice-text">* 재고수량이 0이 되면 자동으로 상태가 '품절'로 변경됩니다. 판매수량이나 예상단가를 입력하면 실제 매출액이 자동계산되며 수동수정도 가능합니다.</span>
             <div class="table-wrapper">
                 <table id="products-table">
                     <thead>
                         <tr>
                             <th style="min-width: 60px;">상태</th><th style="min-width: 120px;">판매일자</th>
                             <th style="min-width: 100px;">상품번호</th><th style="min-width: 120px;">제품명</th>
-                            <th style="min-width: 80px;">공급가</th><th style="min-width: 80px;">매출액</th>
+                            <th style="min-width: 60px;">재고수량</th><th style="min-width: 60px;">판매수량</th>
+                            <th style="min-width: 80px;">공급단가</th><th style="min-width: 80px;">예상단가</th>
+                            <th style="min-width: 90px; background:#fff0f5;">실제매출(총액)</th>
                             <th style="min-width: 70px;">택배비</th><th style="min-width: 60px;">수수료(%)</th>
                             <th style="min-width: 70px;">수수료액</th><th style="min-width: 80px;">마진</th>
                             <th style="min-width: 60px;">마진율</th><th style="min-width: 60px;">관리</th>
@@ -192,14 +197,16 @@
 
         <div id="other-products" class="tab-content">
             <button class="btn-add" onclick="addOtherProduct()">+ 타사이트 제품 추가</button>
-            <span class="notice-text">* 수수료(%)는 각 플랫폼에 맞게 수정하세요.</span>
+            <span class="notice-text">* 재고수량이 0이 되면 자동으로 상태가 '품절'로 변경됩니다.</span>
             <div class="table-wrapper">
                 <table id="other-products-table">
                     <thead>
                         <tr>
                             <th style="min-width: 60px;">상태</th><th style="min-width: 120px;">판매일자</th>
                             <th style="min-width: 100px;">상품번호</th><th style="min-width: 120px;">제품명</th>
-                            <th style="min-width: 80px;">공급가</th><th style="min-width: 80px;">매출액</th>
+                            <th style="min-width: 60px;">재고수량</th><th style="min-width: 60px;">판매수량</th>
+                            <th style="min-width: 80px;">공급단가</th><th style="min-width: 80px;">예상단가</th>
+                            <th style="min-width: 90px; background:#e3f2fd;">실제매출(총액)</th>
                             <th style="min-width: 70px;">택배비</th><th style="min-width: 60px;">수수료(%)</th>
                             <th style="min-width: 70px;">수수료액</th><th style="min-width: 80px;">마진</th>
                             <th style="min-width: 60px;">마진율</th><th style="min-width: 60px;">관리</th>
@@ -241,6 +248,7 @@
         let productsData = [];
         let otherProductsData = [];
         let sourcingData = [];
+        let globalPwdHash = null; // 클라우드 동기화용 비밀번호 변수
         
         let combinedChartInstance = null;
         let storeChartInstance = null;
@@ -257,21 +265,58 @@
 
         async function checkPassword() {
             const pwd = document.getElementById('pwd-input').value;
-            const expectedHash = localStorage.getItem('ss_pwd_hash') || '1478664_4'; 
+            const hashedPwd = generateHash(pwd);
+            const loginBtn = document.getElementById('login-btn');
             
-            if (generateHash(pwd) === expectedHash) { 
-                document.getElementById('login-screen').style.display = 'none';
-                document.getElementById('app-container').style.display = 'block';
-                await loadDataFromCloud();
-            } else {
-                alert('비밀번호가 틀렸습니다.');
+            loginBtn.innerText = "확인 및 동기화 중...";
+            loginBtn.disabled = true;
+
+            try {
+                // 로그인 시 클라우드에서 데이터를 먼저 가져와 최신 비밀번호를 확인합니다. (기기 동기화)
+                const res = await fetch(WEB_APP_URL + '?action=get');
+                const data = await res.json();
+                
+                // 클라우드 비밀번호 > 로컬 저장 비밀번호 > 기본 비밀번호(0129) 순으로 확인
+                globalPwdHash = data.pwdHash || localStorage.getItem('ss_pwd_hash') || '1478664_4';
+
+                if (hashedPwd === globalPwdHash) {
+                    localStorage.setItem('ss_pwd_hash', hashedPwd);
+                    
+                    productsData = data.products || [];
+                    otherProductsData = data.otherProducts || [];
+                    sourcingData = data.sourcing || [];
+                    
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('app-container').style.display = 'block';
+                    document.getElementById('sync-status').innerText = '🟢 시트 연동 됨';
+                    document.getElementById('sync-status').style.backgroundColor = '#e8f5e9';
+                    
+                    populateYearFilter();
+                    renderAll();
+                } else {
+                    alert('비밀번호가 틀렸습니다.');
+                }
+            } catch (e) {
+                // 오프라인이거나 통신 에러 시 로컬 비밀번호로 체크
+                globalPwdHash = localStorage.getItem('ss_pwd_hash') || '1478664_4';
+                if (hashedPwd === globalPwdHash) {
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('app-container').style.display = 'block';
+                    await loadDataFromCloud();
+                } else {
+                    alert('비밀번호가 틀렸습니다. (네트워크 확인 필요)');
+                }
             }
+            
+            loginBtn.innerText = "접속하기";
+            loginBtn.disabled = false;
         }
 
         function changePassword() {
             const currentPwd = prompt("현재 비밀번호를 입력하세요.");
             if (currentPwd === null) return; 
-            const expectedHash = localStorage.getItem('ss_pwd_hash') || '1478664_4';
+            
+            const expectedHash = globalPwdHash || localStorage.getItem('ss_pwd_hash') || '1478664_4';
             if (generateHash(currentPwd) !== expectedHash) {
                 alert("현재 비밀번호가 일치하지 않습니다."); return;
             }
@@ -279,8 +324,12 @@
             if (!newPwd || newPwd.trim() === "") { alert("올바른 비밀번호를 입력하세요."); return; }
             const confirmPwd = prompt("새로운 비밀번호를 한번 더 입력하세요.");
             if (newPwd !== confirmPwd) { alert("새 비밀번호가 일치하지 않습니다."); return; }
-            localStorage.setItem('ss_pwd_hash', generateHash(newPwd));
-            alert("비밀번호가 성공적으로 변경되었습니다.");
+            
+            const newHash = generateHash(newPwd);
+            localStorage.setItem('ss_pwd_hash', newHash);
+            globalPwdHash = newHash; 
+            saveDataToCloud(true); // 새 비밀번호 클라우드 즉시 저장
+            alert("비밀번호가 성공적으로 변경되었습니다. 다른 기기에서도 변경된 비밀번호로 접속 가능합니다.");
         }
 
         function logout() {
@@ -297,6 +346,7 @@
         }
 
         function formatNumber(num) { return Number(Math.round(num)).toLocaleString('ko-KR'); }
+        
         function getFilterSafeDate() {
             const yv = document.getElementById('yearFilter').value, mv = document.getElementById('monthFilter').value;
             const td = new Date();
@@ -314,6 +364,10 @@
                 productsData = data.products || [];
                 otherProductsData = data.otherProducts || [];
                 sourcingData = data.sourcing || [];
+                if(data.pwdHash) {
+                    globalPwdHash = data.pwdHash;
+                    localStorage.setItem('ss_pwd_hash', globalPwdHash);
+                }
                 document.getElementById('sync-status').innerText = '🟢 시트 연동 됨';
                 document.getElementById('sync-status').style.backgroundColor = '#e8f5e9';
             } catch (e) {
@@ -332,7 +386,13 @@
             clearTimeout(saveTimeout);
             const executeSave = async () => {
                 try {
-                    const payload = { products: productsData, otherProducts: otherProductsData, sourcing: sourcingData };
+                    // 데이터 저장 시 비밀번호 해시도 함께 저장하여 다른 기기에서 불러올 수 있도록 합니다.
+                    const payload = { 
+                        products: productsData, 
+                        otherProducts: otherProductsData, 
+                        sourcing: sourcingData,
+                        pwdHash: globalPwdHash || localStorage.getItem('ss_pwd_hash') || '1478664_4'
+                    };
                     const encodedData = encodeURIComponent(JSON.stringify(payload));
                     await fetch(WEB_APP_URL + '?action=save&data=' + encodedData);
                     document.getElementById('sync-status').innerText = '🟢 시트 연동 됨';
@@ -379,77 +439,96 @@
         function updateCell(arrayName, index, key, inputObj) {
             let val = inputObj.value;
             if(inputObj.type === 'number') val = Number(val);
-            if(arrayName === 'products') productsData[index][key] = val;
-            else if(arrayName === 'other') otherProductsData[index][key] = val;
-            else if(arrayName === 'sourcing') sourcingData[index][key] = val;
-            saveDataToCloud(); renderAll();
+            
+            let targetArray = arrayName === 'products' ? productsData :
+                              arrayName === 'other' ? otherProductsData : sourcingData;
+                              
+            targetArray[index][key] = val;
+
+            // 재고수량이 0이면 자동으로 상태를 '품절'로 변경 (요청사항)
+            if (key === 'stockQty') {
+                if (val === 0) {
+                    targetArray[index].status = '품절';
+                } else if (val > 0 && targetArray[index].status === '품절') {
+                    targetArray[index].status = '재고';
+                }
+            }
+            
+            // 판매수량이나 예상단가를 변경하면 실제매출 총액 자동 계산
+            if (key === 'sellPrice' || key === 'salesQty') {
+                const sp = Number(targetArray[index].sellPrice) || 0;
+                const sq = Number(targetArray[index].salesQty) || 0;
+                targetArray[index].actualRev = sp * sq;
+            }
+
+            saveDataToCloud(); 
+            renderAll();
         }
 
-        function renderProducts() {
-            const tbody = document.querySelector('#products-table tbody');
+        function generateProductRows(dataArray, arrayName, tbodyId) {
+            const tbody = document.querySelector(tbodyId);
             tbody.innerHTML = '';
-            productsData.forEach((item, index) => {
+            dataArray.forEach((item, index) => {
                 if (!checkDateFilter(item.salesDate)) return;
-                const buyPrice = Number(item.buyPrice) || 0, sellPrice = Number(item.sellPrice) || 0, shipping = Number(item.shipping) || 0;
+                
+                const stockQty = item.stockQty !== undefined ? Number(item.stockQty) : 1;
+                const salesQty = item.salesQty !== undefined ? Number(item.salesQty) : 1;
+                const buyPrice = Number(item.buyPrice) || 0;
+                const sellPrice = Number(item.sellPrice) || 0; // 예상 단가
+                
+                // 실제매출 기본값 처리 (없으면 판매가 * 판매수량)
+                const actualRev = item.actualRev !== undefined ? Number(item.actualRev) : (sellPrice * salesQty);
+                
+                const shipping = Number(item.shipping) || 0;
                 const commRate = item.commRate !== undefined ? Number(item.commRate) : 2.73;
-                const commission = sellPrice * (commRate / 100);
-                const margin = sellPrice - buyPrice - shipping - commission;
-                const marginRate = sellPrice > 0 ? (margin / sellPrice) * 100 : 0;
+                
+                // 실제 매출을 기준으로 수수료 및 마진 계산
+                const commission = actualRev * (commRate / 100);
+                const margin = actualRev - (buyPrice * salesQty) - shipping - commission;
+                const marginRate = actualRev > 0 ? (margin / actualRev) * 100 : 0;
                 const statusClass = item.status === '재고' ? 'status-instock' : 'status-soldout';
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><select onchange="updateCell('products', ${index}, 'status', this)" style="border:none; background:transparent;" class="${statusClass}">
+                    <td><select onchange="updateCell('${arrayName}', ${index}, 'status', this)" style="border:none; background:transparent;" class="${statusClass}">
                         <option value="재고" ${item.status === '재고' ? 'selected' : ''}>재고</option><option value="품절" ${item.status === '품절' ? 'selected' : ''}>품절</option></select></td>
-                    <td><input type="date" value="${item.salesDate || ''}" onchange="updateCell('products', ${index}, 'salesDate', this)"></td>
-                    <td><input type="text" value="${item.id}" onchange="updateCell('products', ${index}, 'id', this)"></td>
-                    <td><input type="text" value="${item.name}" onchange="updateCell('products', ${index}, 'name', this)"></td>
-                    <td><input type="number" value="${buyPrice}" onchange="updateCell('products', ${index}, 'buyPrice', this)"></td>
-                    <td><input type="number" value="${sellPrice}" onchange="updateCell('products', ${index}, 'sellPrice', this)"></td>
-                    <td><input type="number" value="${shipping}" onchange="updateCell('products', ${index}, 'shipping', this)"></td>
-                    <td><input type="number" value="${commRate}" step="0.01" onchange="updateCell('products', ${index}, 'commRate', this)"></td>
+                    <td><input type="date" value="${item.salesDate || ''}" onchange="updateCell('${arrayName}', ${index}, 'salesDate', this)"></td>
+                    <td><input type="text" value="${item.id}" onchange="updateCell('${arrayName}', ${index}, 'id', this)"></td>
+                    <td><input type="text" value="${item.name}" onchange="updateCell('${arrayName}', ${index}, 'name', this)"></td>
+                    <td><input type="number" value="${stockQty}" onchange="updateCell('${arrayName}', ${index}, 'stockQty', this)"></td>
+                    <td><input type="number" value="${salesQty}" onchange="updateCell('${arrayName}', ${index}, 'salesQty', this)"></td>
+                    <td><input type="number" value="${buyPrice}" onchange="updateCell('${arrayName}', ${index}, 'buyPrice', this)"></td>
+                    <td><input type="number" value="${sellPrice}" onchange="updateCell('${arrayName}', ${index}, 'sellPrice', this)"></td>
+                    <td style="background:${arrayName === 'products' ? '#fff0f5' : '#e3f2fd'};"><input type="number" value="${actualRev}" onchange="updateCell('${arrayName}', ${index}, 'actualRev', this)"></td>
+                    <td><input type="number" value="${shipping}" onchange="updateCell('${arrayName}', ${index}, 'shipping', this)"></td>
+                    <td><input type="number" value="${commRate}" step="0.01" onchange="updateCell('${arrayName}', ${index}, 'commRate', this)"></td>
                     <td style="color:#666; font-size:11px;">₩${formatNumber(commission)}</td>
                     <td style="font-weight:bold; color:${margin > 0 ? 'var(--primary-color)' : '#f44336'};">₩${formatNumber(margin)}</td>
                     <td style="font-weight:bold; color:${marginRate > 30 ? 'var(--primary-color)' : (marginRate > 0 ? 'orange' : '#f44336')};">${marginRate.toFixed(1)}%</td>
-                    <td><button class="btn-delete" onclick="deleteProduct(${index})">삭제</button></td>`;
+                    <td><button class="btn-delete" onclick="deleteProductData('${arrayName}', ${index})">삭제</button></td>`;
                 tbody.appendChild(tr);
             });
         }
-        function addProduct() { productsData.push({ status: '재고', salesDate: getFilterSafeDate(), id: '', name: '새 상품', buyPrice: 0, sellPrice: 0, shipping: 3000, commRate: 2.73 }); populateYearFilter(); saveDataToCloud(true); renderAll(); }
-        function deleteProduct(index) { if(confirm('삭제하시겠습니까?')) { productsData.splice(index, 1); saveDataToCloud(true); renderAll(); } }
 
-        function renderOtherProducts() {
-            const tbody = document.querySelector('#other-products-table tbody');
-            tbody.innerHTML = '';
-            otherProductsData.forEach((item, index) => {
-                if (!checkDateFilter(item.salesDate)) return;
-                const buyPrice = Number(item.buyPrice) || 0, sellPrice = Number(item.sellPrice) || 0, shipping = Number(item.shipping) || 0;
-                const commRate = item.commRate !== undefined ? Number(item.commRate) : 2.73;
-                const commission = sellPrice * (commRate / 100);
-                const margin = sellPrice - buyPrice - shipping - commission;
-                const marginRate = sellPrice > 0 ? (margin / sellPrice) * 100 : 0;
-                const statusClass = item.status === '재고' ? 'status-instock' : 'status-soldout';
+        function renderProducts() { generateProductRows(productsData, 'products', '#products-table tbody'); }
+        function renderOtherProducts() { generateProductRows(otherProductsData, 'other', '#other-products-table tbody'); }
 
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><select onchange="updateCell('other', ${index}, 'status', this)" style="border:none; background:transparent;" class="${statusClass}">
-                        <option value="재고" ${item.status === '재고' ? 'selected' : ''}>재고</option><option value="품절" ${item.status === '품절' ? 'selected' : ''}>품절</option></select></td>
-                    <td><input type="date" value="${item.salesDate || ''}" onchange="updateCell('other', ${index}, 'salesDate', this)"></td>
-                    <td><input type="text" value="${item.id}" onchange="updateCell('other', ${index}, 'id', this)"></td>
-                    <td><input type="text" value="${item.name}" onchange="updateCell('other', ${index}, 'name', this)"></td>
-                    <td><input type="number" value="${buyPrice}" onchange="updateCell('other', ${index}, 'buyPrice', this)"></td>
-                    <td><input type="number" value="${sellPrice}" onchange="updateCell('other', ${index}, 'sellPrice', this)"></td>
-                    <td><input type="number" value="${shipping}" onchange="updateCell('other', ${index}, 'shipping', this)"></td>
-                    <td><input type="number" value="${commRate}" step="0.01" onchange="updateCell('other', ${index}, 'commRate', this)"></td>
-                    <td style="color:#666; font-size:11px;">₩${formatNumber(commission)}</td>
-                    <td style="font-weight:bold; color:${margin > 0 ? 'var(--primary-color)' : '#f44336'};">₩${formatNumber(margin)}</td>
-                    <td style="font-weight:bold; color:${marginRate > 30 ? 'var(--primary-color)' : (marginRate > 0 ? 'orange' : '#f44336')};">${marginRate.toFixed(1)}%</td>
-                    <td><button class="btn-delete" onclick="deleteOtherProduct(${index})">삭제</button></td>`;
-                tbody.appendChild(tr);
-            });
+        function addProduct() { 
+            productsData.push({ status: '재고', salesDate: getFilterSafeDate(), id: '', name: '새 상품', stockQty: 10, salesQty: 1, buyPrice: 0, sellPrice: 0, actualRev: 0, shipping: 3000, commRate: 2.73 }); 
+            populateYearFilter(); saveDataToCloud(true); renderAll(); 
         }
-        function addOtherProduct() { otherProductsData.push({ status: '재고', salesDate: getFilterSafeDate(), id: '', name: '새 상품', buyPrice: 0, sellPrice: 0, shipping: 3000, commRate: 2.73 }); populateYearFilter(); saveDataToCloud(true); renderAll(); }
-        function deleteOtherProduct(index) { if(confirm('삭제하시겠습니까?')) { otherProductsData.splice(index, 1); saveDataToCloud(true); renderAll(); } }
+        function addOtherProduct() { 
+            otherProductsData.push({ status: '재고', salesDate: getFilterSafeDate(), id: '', name: '새 상품', stockQty: 10, salesQty: 1, buyPrice: 0, sellPrice: 0, actualRev: 0, shipping: 3000, commRate: 2.73 }); 
+            populateYearFilter(); saveDataToCloud(true); renderAll(); 
+        }
+        
+        function deleteProductData(arrayName, index) { 
+            if(confirm('삭제하시겠습니까?')) { 
+                if(arrayName === 'products') productsData.splice(index, 1);
+                else otherProductsData.splice(index, 1);
+                saveDataToCloud(true); renderAll(); 
+            } 
+        }
 
         function renderSourcing() {
             const tbody = document.querySelector('#sourcing-table tbody');
@@ -476,7 +555,9 @@
         function updateDashboard() {
             const yearVal = document.getElementById('yearFilter').value, monthVal = document.getElementById('monthFilter').value;
             const isYearGrouping = (yearVal === 'all'); 
-            let storeTotalRev = 0, storeTotalMarg = 0, otherTotalRev = 0, otherTotalMarg = 0;
+            
+            let storeExpRev = 0, storeActRev = 0, storeMarg = 0;
+            let otherExpRev = 0, otherActRev = 0, otherMarg = 0;
             let storeAgg = {}, otherAgg = {}, chartLabels = [];
 
             if (isYearGrouping) {
@@ -495,19 +576,26 @@
                     if(!item.salesDate) return;
                     const y = item.salesDate.substring(0, 4), m = item.salesDate.substring(5, 7);
                     const matchYear = (yearVal === 'all' || y === yearVal), matchMonth = (monthVal === 'all' || m === monthVal);
-                    const sell = Number(item.sellPrice) || 0, buy = Number(item.buyPrice) || 0, ship = Number(item.shipping) || 0;
+                    
+                    const buy = Number(item.buyPrice) || 0, sell = Number(item.sellPrice) || 0, ship = Number(item.shipping) || 0;
+                    const salesQty = item.salesQty !== undefined ? Number(item.salesQty) : 1;
+                    const expectedRowRev = sell * salesQty; // 예상 매출 총액
+                    const actualRowRev = item.actualRev !== undefined ? Number(item.actualRev) : expectedRowRev; // 실제 매출 총액
+                    
                     const commRate = item.commRate !== undefined ? Number(item.commRate) : 2.73;
-                    const comm = sell * (commRate / 100), margin = sell > 0 ? (sell - buy - ship - comm) : 0;
+                    const comm = actualRowRev * (commRate / 100);
+                    const margin = actualRowRev > 0 ? (actualRowRev - (buy * salesQty) - ship - comm) : 0;
 
-                    if (sell > 0 && !item.name.includes('새 상품')) {
+                    if (actualRowRev > 0 && !item.name.includes('새 상품')) {
                         if (matchYear && matchMonth) { 
-                            if(isStore) { storeTotalRev += sell; storeTotalMarg += margin; } 
-                            else { otherTotalRev += sell; otherTotalMarg += margin; }
+                            if(isStore) { storeExpRev += expectedRowRev; storeActRev += actualRowRev; storeMarg += margin; } 
+                            else { otherExpRev += expectedRowRev; otherActRev += actualRowRev; otherMarg += margin; }
                         }
                         if (matchYear) {
                             const aggKey = isYearGrouping ? y : m;
-                            if(isStore && storeAgg[aggKey]) { storeAgg[aggKey].rev += sell; storeAgg[aggKey].marg += margin; }
-                            else if(!isStore && otherAgg[aggKey]) { otherAgg[aggKey].rev += sell; otherAgg[aggKey].marg += margin; }
+                            // 차트에는 "실제매출"을 표시합니다.
+                            if(isStore && storeAgg[aggKey]) { storeAgg[aggKey].rev += actualRowRev; storeAgg[aggKey].marg += margin; }
+                            else if(!isStore && otherAgg[aggKey]) { otherAgg[aggKey].rev += actualRowRev; otherAgg[aggKey].marg += margin; }
                         }
                     }
                 });
@@ -516,10 +604,11 @@
             processData(productsData, true);
             processData(otherProductsData, false);
 
-            const totalRev = storeTotalRev + otherTotalRev, totalMarg = storeTotalMarg + otherTotalMarg;
-            const totalRate = totalRev > 0 ? (totalMarg / totalRev) * 100 : 0;
-            const storeRate = storeTotalRev > 0 ? (storeTotalMarg / storeTotalRev) * 100 : 0;
-            const otherRate = otherTotalRev > 0 ? (otherTotalMarg / otherTotalRev) * 100 : 0;
+            const totalExpRev = storeExpRev + otherExpRev, totalActRev = storeActRev + otherActRev, totalMarg = storeMarg + otherMarg;
+            // 마진율은 실제매출 기준 계산
+            const totalRate = totalActRev > 0 ? (totalMarg / totalActRev) * 100 : 0;
+            const storeRate = storeActRev > 0 ? (storeMarg / storeActRev) * 100 : 0;
+            const otherRate = otherActRev > 0 ? (otherMarg / otherActRev) * 100 : 0;
 
             let titleText = '통합 요약';
             if (yearVal !== 'all' && monthVal === 'all') titleText = `${yearVal}년 통합 요약`;
@@ -527,14 +616,19 @@
             else if (yearVal === 'all' && monthVal !== 'all') titleText = `전체 년도 ${parseInt(monthVal)}월 통합 요약`;
             
             document.getElementById('main-summary-title').innerText = titleText;
-            document.getElementById('total-revenue').innerText = `₩${formatNumber(totalRev)}`;
+            document.getElementById('total-expected-rev').innerText = `₩${formatNumber(totalExpRev)}`;
+            document.getElementById('total-actual-rev').innerText = `₩${formatNumber(totalActRev)}`;
             document.getElementById('total-margin').innerText = `₩${formatNumber(totalMarg)}`;
             document.getElementById('total-avg-margin-rate').innerText = `${totalRate.toFixed(1)}%`;
-            document.getElementById('store-summary-rev').innerText = `₩${formatNumber(storeTotalRev)}`;
-            document.getElementById('store-summary-marg').innerText = `₩${formatNumber(storeTotalMarg)}`;
+            
+            document.getElementById('store-summary-exp-rev').innerText = `₩${formatNumber(storeExpRev)}`;
+            document.getElementById('store-summary-act-rev').innerText = `₩${formatNumber(storeActRev)}`;
+            document.getElementById('store-summary-marg').innerText = `₩${formatNumber(storeMarg)}`;
             document.getElementById('store-summary-rate').innerText = `${storeRate.toFixed(1)}%`;
-            document.getElementById('other-summary-rev').innerText = `₩${formatNumber(otherTotalRev)}`;
-            document.getElementById('other-summary-marg').innerText = `₩${formatNumber(otherTotalMarg)}`;
+            
+            document.getElementById('other-summary-exp-rev').innerText = `₩${formatNumber(otherExpRev)}`;
+            document.getElementById('other-summary-act-rev').innerText = `₩${formatNumber(otherActRev)}`;
+            document.getElementById('other-summary-marg').innerText = `₩${formatNumber(otherMarg)}`;
             document.getElementById('other-summary-rate').innerText = `${otherRate.toFixed(1)}%`;
 
             const displayLabels = chartLabels.map(val => isYearGrouping ? `${val}년` : `${parseInt(val)}월`);
@@ -550,26 +644,65 @@
             if(combinedChartInstance) combinedChartInstance.destroy();
             combinedChartInstance = new Chart(document.getElementById('combinedChart').getContext('2d'), {
                 type: 'bar',
-                data: { labels: displayLabels, datasets: [{ label: '통합 예상 마진', data: combinedMargArr, backgroundColor: '#9C27B0', borderRadius: 4 }, { label: '통합 예상 매출', data: combinedRevArr, backgroundColor: '#CE93D8', borderRadius: 4 }] },
+                data: { labels: displayLabels, datasets: [{ label: '통합 실제 마진', data: combinedMargArr, backgroundColor: '#9C27B0', borderRadius: 4 }, { label: '통합 실제 매출', data: combinedRevArr, backgroundColor: '#CE93D8', borderRadius: 4 }] },
                 options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 25 } }, plugins: { legend: { position: 'top', labels: { boxWidth: 12 } }, title: { display: true, text: `전체 통합 현황 ${chartTitleSuffix}`, font: { size: isMobile ? 14 : 16 } }, datalabels: dataLabelsConfig } }
             });
 
             if(storeChartInstance) storeChartInstance.destroy();
             storeChartInstance = new Chart(document.getElementById('storeChart').getContext('2d'), {
                 type: 'bar',
-                data: { labels: displayLabels, datasets: [{ label: '스토어 예상 마진', data: storeMargArr, backgroundColor: '#4CAF50', borderRadius: 4 }, { label: '스토어 예상 매출', data: storeRevArr, backgroundColor: '#81C784', borderRadius: 4 }] },
+                data: { labels: displayLabels, datasets: [{ label: '스토어 실제 마진', data: storeMargArr, backgroundColor: '#4CAF50', borderRadius: 4 }, { label: '스토어 실제 매출', data: storeRevArr, backgroundColor: '#81C784', borderRadius: 4 }] },
                 options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 25 } }, plugins: { legend: { position: 'top', labels: { boxWidth: 12 } }, title: { display: true, text: `스마트스토어 ${chartTitleSuffix}`, font: { size: isMobile ? 12 : 14 } }, datalabels: dataLabelsConfig } }
             });
 
             if(otherChartInstance) otherChartInstance.destroy();
             otherChartInstance = new Chart(document.getElementById('otherChart').getContext('2d'), {
                 type: 'bar',
-                data: { labels: displayLabels, datasets: [{ label: '타사이트 예상 마진', data: otherMargArr, backgroundColor: '#2196F3', borderRadius: 4 }, { label: '타사이트 예상 매출', data: otherRevArr, backgroundColor: '#64B5F6', borderRadius: 4 }] },
+                data: { labels: displayLabels, datasets: [{ label: '타사이트 실제 마진', data: otherMargArr, backgroundColor: '#2196F3', borderRadius: 4 }, { label: '타사이트 실제 매출', data: otherRevArr, backgroundColor: '#64B5F6', borderRadius: 4 }] },
                 options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 25 } }, plugins: { legend: { position: 'top', labels: { boxWidth: 12 } }, title: { display: true, text: `타사이트 ${chartTitleSuffix}`, font: { size: isMobile ? 12 : 14 } }, datalabels: dataLabelsConfig } }
             });
         }
 
         window.addEventListener('resize', () => { if(document.getElementById('dashboard').classList.contains('active')) updateDashboard(); });
+
+        // ==========================================
+        // 🚀 PWA 웹앱 다운로드 (홈 화면에 추가) 기능 동적 생성 
+        // ==========================================
+        (function initPWA() {
+            // 1. 매니페스트 동적 생성
+            const manifest = {
+                "name": "스토어 통합 관리 대시보드",
+                "short_name": "스토어관리",
+                "start_url": location.href,
+                "display": "standalone",
+                "background_color": "#f4f7f6",
+                "theme_color": "#4CAF50",
+                "icons": [{
+                    "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzRDQUY1MCIvPjx0ZXh0IHg9IjUwIiB5PSI1NSIgZm9udC1zaXplPSI0MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIWRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiPvpTPC90ZXh0Pjwvc3ZnPg==",
+                    "sizes": "192x192",
+                    "type": "image/svg+xml"
+                }]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = manifestUrl;
+            document.head.appendChild(link);
+
+            // 2. 서비스워커 동적 등록
+            const swCode = `
+                self.addEventListener('install', e => self.skipWaiting());
+                self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+                self.addEventListener('fetch', e => {}); // 온라인 통신 위주이므로 캐싱 없이 통과
+            `;
+            const swBlob = new Blob([swCode], {type: 'application/javascript'});
+            const swUrl = URL.createObjectURL(swBlob);
+            
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register(swUrl).catch(console.error);
+            }
+        })();
     </script>
 </body>
 </html>
